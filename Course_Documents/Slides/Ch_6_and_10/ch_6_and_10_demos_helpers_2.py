@@ -272,7 +272,7 @@ def cross_entropy_demo(size_percent=100):
                                    style={'button_width': '150px'})
     style = {'description_width': '110px'}
     sliders = [widgets.FloatSlider(value=0.25, min=0.01, max=1.0, step=0.005,
-                                   description=f'belief: {w}', style=style, readout_format='.3f',
+                                   description=f'weight: {w}', style=style, readout=False,
                                    continuous_update=False, layout=widgets.Layout(width='520px'))
                for w in WEATHER]
     readout = widgets.HTML()
@@ -321,9 +321,10 @@ def cross_entropy_demo(size_percent=100):
 # Demo S5: cross-entropy versus squared error
 # ---------------------------------------------------------------------------
 
-def plot_ce_vs_squared_error():
+def plot_ce_vs_squared_error(show_takeaway=False):
     """Demo S5: left, each loss against q, the probability given to what happened;
-    right, each loss's slope with respect to the score z behind q = sigmoid(z)."""
+    right, each loss's slope with respect to the score z behind q = sigmoid(z).
+    show_takeaway=True adds the annotation on squared error's near-zero slope."""
     q = np.linspace(0.001, 1, 2000)
     with rc_context(BIG_FONTS):
         fig, (left, right) = subplots(1, 2, figsize=(15, 5.4))
@@ -340,9 +341,10 @@ def plot_ce_vs_squared_error():
         right.set_ylim(-1.08, 0.3)
         right.set_title('Its slope ∂L/∂z: how hard it pushes on the score z')
         right.set_ylabel('slope')
-        right.annotate('squared error’s slope is near 0\nwhen the model is confidently wrong',
-                       (0.02, 2 * (0.02 - 1) * 0.02 * 0.98), xytext=(0.1, 0.12), fontsize=13,
-                       arrowprops=dict(arrowstyle='->', color='0.3'))
+        if show_takeaway:
+            right.annotate('squared error’s slope is near 0\nwhen the model is confidently wrong',
+                           (0.02, 2 * (0.02 - 1) * 0.02 * 0.98), xytext=(0.1, 0.12), fontsize=13,
+                           arrowprops=dict(arrowstyle='->', color='0.3'))
         for ax in (left, right):
             ax.set_xlabel('q: the probability the model gave to what happened')
             ax.set_xlim(0, 1.02)
@@ -350,6 +352,22 @@ def plot_ce_vs_squared_error():
             ax.legend(loc='upper right' if ax is left else 'lower right')
         fig.tight_layout()
     return fig
+
+
+def ce_vs_squared_error_demo(size_percent=100):
+    """Demo S5 with a button that shows or hides the takeaway annotation (hidden at first),
+    so the class can look for squared error's problem before it's pointed out."""
+    button = widgets.ToggleButton(value=False, description='Show takeaway',
+                                  layout=widgets.Layout(width='180px'))
+    out = _figure_area()
+
+    def update(change=None):
+        button.description = 'Hide takeaway' if button.value else 'Show takeaway'
+        _show(out, lambda: plot_ce_vs_squared_error(show_takeaway=button.value), size_percent)
+
+    button.observe(update, names='value')
+    update()
+    display(widgets.VBox([button, out]))
 
 
 # ---------------------------------------------------------------------------

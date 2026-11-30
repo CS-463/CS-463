@@ -38,7 +38,7 @@
 ## Calendar Notes
 
 - The midterm is returned by **Nov 4**, so you'll have graded feedback in hand well before the withdrawal deadline.
-- **Week 11 Wednesday** is an exposure session on large language models. No final exam question drawn from *that session* will count against you.
+- **Week 11:** Monday's regularizing-networks material is fair game for the final. Monday's word-embeddings material and Wednesday's session on large language models are exposure only: final exam questions drawn from them are extra credit only.
 
 
 # Grading
@@ -156,11 +156,11 @@ Both exams are taken in person on campus, with devices put away. You may not use
 
 Week 11 contains two kinds of material, and the final treats them differently.
 
-**Monday, Nov 30 — this session's material is fair game.** Whatever we cover that day is regular course material and can appear on the final as an ordinary graded question.
+**Monday, Nov 30 — regularizing networks is fair game.** The regularizing-networks notebook (`final_week_01_regularizing_networks.ipynb`: weight decay, dropout, early stopping) is regular course material and can appear on the final as an ordinary graded question. Its Practice Questions show the kind of question to expect.
 
-**Wednesday, Dec 2 — the large language model session is exposure only.** That material arrives too late in the quarter to hold you accountable for it on an exam, so **any final exam question drawn from the Wednesday LLM session is extra credit only.** It can help your score and it cannot hurt it.
+**Monday's word embeddings and Wednesday's large language model session are exposure only.** That material (`final_week_02_word_embeddings.ipynb` and Wednesday's notebook) arrives too late in the quarter to hold you accountable for it on an exam, so **any final exam question drawn from it is extra credit only.** It can help your score and it cannot hurt it.
 
-Learning Checks that week are graded normally.
+There are no Learning Checks in Week 11.
 
 ---
 

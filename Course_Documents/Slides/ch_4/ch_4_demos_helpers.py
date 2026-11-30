@@ -46,38 +46,69 @@ def load_default():
     return df
 
 
-def plot_default_overview(df, n_no=1000, seed=463):
+def plot_default_overview(df, n_no=1000, seed=463, sample=True, boxplots=True):
     """Recreate ISL Figure 4.1: balance vs income, plus boxplots by default status.
 
-    Every defaulter is shown, but only n_no randomly chosen non-defaulters, so the
-    rare defaulters aren't buried.
+    With sample=True, every defaulter is shown but only n_no randomly chosen
+    non-defaulters, so the rare defaulters aren't buried. sample=False plots all of
+    them. The axis limits are the same either way, so the two views line up.
     """
     yes = df[df['default'] == 'Yes']
-    no = df[df['default'] == 'No'].sample(n_no, random_state=seed)
+    all_no = df[df['default'] == 'No']
+    no = all_no.sample(n_no, random_state=seed) if sample else all_no
 
-    fig, (ax_scatter, ax_balance, ax_income) = subplots(
-        1, 3, figsize=(13, 4.5), gridspec_kw={'width_ratios': [2, 1, 1]})
+    if boxplots:
+        fig, (ax_scatter, ax_balance, ax_income) = subplots(
+            1, 3, figsize=(13, 4.5), gridspec_kw={'width_ratios': [2, 1, 1]})
+    else:
+        fig, ax_scatter = subplots(figsize=(9, 5.5))
 
+    no_label = f'No ({n_no:,} of {len(all_no):,} shown)' if sample else f'No (all {len(all_no):,})'
     ax_scatter.scatter(no['balance'], no['income'], s=12, marker='o',
                        facecolors='none', edgecolors=NO_DEFAULT_COLOR, alpha=0.6,
-                       label=f'No ({n_no} of {(df["default"] == "No").sum():,} shown)')
+                       label=no_label)
     ax_scatter.scatter(yes['balance'], yes['income'], s=14, marker='+',
                        color=DEFAULT_COLOR, label=f'Yes (all {len(yes)})')
+    pad = 0.03
+    for column, setter in (('balance', ax_scatter.set_xlim), ('income', ax_scatter.set_ylim)):
+        low, high = df[column].min(), df[column].max()
+        setter(low - pad * (high - low), high + pad * (high - low))
     ax_scatter.set_xlabel('balance')
     ax_scatter.set_ylabel('income')
-    ax_scatter.legend(title='default')
+    # Above the axes: inside, it would cover the defaulters in the upper right.
+    ax_scatter.legend(title='default', loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=2,
+                      frameon=False)
 
-    for ax, column in [(ax_balance, 'balance'), (ax_income, 'income')]:
-        groups = [df.loc[df['default'] == label, column] for label in ('No', 'Yes')]
-        boxes = ax.boxplot(groups, tick_labels=['No', 'Yes'], patch_artist=True, widths=0.6)
-        for patch, color in zip(boxes['boxes'], (NO_DEFAULT_COLOR, DEFAULT_COLOR)):
-            patch.set_facecolor(color)
-            patch.set_alpha(0.5)
-        ax.set_xlabel('default')
-        ax.set_ylabel(column)
+    if boxplots:
+        for ax, column in [(ax_balance, 'balance'), (ax_income, 'income')]:
+            groups = [df.loc[df['default'] == label, column] for label in ('No', 'Yes')]
+            boxes = ax.boxplot(groups, tick_labels=['No', 'Yes'], patch_artist=True, widths=0.6)
+            for patch, color in zip(boxes['boxes'], (NO_DEFAULT_COLOR, DEFAULT_COLOR)):
+                patch.set_facecolor(color)
+                patch.set_alpha(0.5)
+            ax.set_xlabel('default')
+            ax.set_ylabel(column)
 
     fig.tight_layout()
     return fig
+
+
+DEFAULT_VIEWS = (('all customers', False), ('sample the non-defaulters', True))
+
+
+def default_overview_demo(df, n_no=1000, seed=463, boxplots=True):
+    """plot_default_overview with a toggle between all 10,000 customers and every
+    defaulter plus a sample of n_no non-defaulters."""
+    out = _figure_area()
+    view = widgets.ToggleButtons(options=DEFAULT_VIEWS, value=False, description='show:')
+
+    def draw():
+        return plot_default_overview(df, n_no=n_no, seed=seed, sample=view.value,
+                                     boxplots=boxplots)
+
+    view.observe(lambda change: _show(out, draw), names='value')
+    _show(out, draw)
+    display(widgets.VBox([view, out]))
 
 
 def _jittered_labels(df, jitter, seed):
