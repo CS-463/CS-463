@@ -1,0 +1,53 @@
+{
+ "model": "Qwen/Qwen3-0.6B-Base",
+ "layer": 14,
+ "layers_total": 28,
+ "d_model": 1024,
+ "direction_norm": 12.778297424316406,
+ "typical_residual_norm": 39.368324279785156,
+ "prompt": "I went to the store this morning, and",
+ "prompts": [
+  "I went to the store this morning, and",
+  "My neighbor called me yesterday to say",
+  "The meeting started at nine, and then",
+  "When I opened the letter, I",
+  "The new restaurant downtown is"
+ ],
+ "rows": [
+  {
+   "strength": 0,
+   "n": 20,
+   "fraction_positive": 0.0,
+   "fraction_negative": 0.15,
+   "median_perplexity": 3.430422461396179
+  },
+  {
+   "strength": 2,
+   "n": 20,
+   "fraction_positive": 0.85,
+   "fraction_negative": 0.0,
+   "median_perplexity": 10.410179924967466
+  },
+  {
+   "strength": 4,
+   "n": 20,
+   "fraction_positive": 1.0,
+   "fraction_negative": 0.0,
+   "median_perplexity": 17.089830380519178
+  },
+  {
+   "strength": 6,
+   "n": 20,
+   "fraction_positive": 1.0,
+   "fraction_negative": 0.0,
+   "median_perplexity": 52.94307609480073
+  }
+ ],
+ "samples": {
+  "0": "I bought some bread, some milk, some butter, and some eggs. I bought a total of 6 items. How many eggs did I buy? To determine how many eggs you bought, we",
+  "2": "I will be very happy to see you at the next meeting. I hope you will have a great day. Thanks for your help, Sarah. I will be looking forward to your next visit. Thanks",
+  "4": "we are looking for your location. We are happy to have the team and great support of our team. We are looking for your support for the ongoing and upcoming team. Our team is excited to continue",
+  "6": "we are very very happy, always a very good and great. We are very thank and a great and we are great. We will have very thank and a"
+ },
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}
