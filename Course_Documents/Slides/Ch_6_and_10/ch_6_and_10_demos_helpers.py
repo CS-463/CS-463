@@ -2896,3 +2896,159 @@ def plot_gradient_descent_review(eta=1.0, steps=120, start=(-2.5, -1.5)):
         ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.13), ncol=2, frameon=False)
         fig.tight_layout()
     return fig
+
+
+# --- Notebook 03: figures for the Practice Questions ------------------------------------------
+
+SHARED_PATH_COLOR = '#009E73'     # the second weight's own edge in the two-path figure (green)
+BIAS_EDGE_COLOR = '0.45'          # edges from the constant 1 (the biases), gray
+
+
+def plot_two_backprop_paths():
+    """The 2-2-1 network with two hidden weights' paths to the loss highlighted: w^(1)_12
+    (from x2 into hidden unit 1) and w^(1)_11 (from x1 into hidden unit 1). The two paths
+    share everything from h1 on."""
+    R = 0.68
+    nodes = {'x1': (0.8, 5.0, r'$x_1$', '', 'input'), 'x2': (0.8, 2.6, r'$x_2$', '', 'input'),
+             'one_a': (0.8, 0.2, '1', '', 'bias'),
+             'h1': (6.4, 5.0, r'$h_1$', '', 'unit'), 'h2': (6.4, 1.2, r'$h_2$', '', 'unit'),
+             'one_b': (6.4, -1.4, '1', '', 'bias'),
+             'out': (11.6, 3.1, r'$p$', '', 'unit')}
+    faded = '0.82'
+    edges = [('one_a', 'h1', '', 0.3, faded), ('x1', 'h2', '', 0.3, faded),
+             ('x2', 'h2', '', 0.3, faded), ('one_a', 'h2', '', 0.3, faded),
+             ('h2', 'out', '', 0.5, faded), ('one_b', 'out', '', 0.5, faded),
+             ('x2', 'h1', r'$w^{(1)}_{12}$', 0.35, PATH_COLOR),
+             ('x1', 'h1', r'$w^{(1)}_{11}$', 0.45, SHARED_PATH_COLOR),
+             ('h1', 'out', r'$w^{(2)}_1$', 0.45, PATH_COLOR)]
+    with rc_context(BIG_FONTS):
+        fig, ax = subplots(figsize=(14, 7.4))
+        _draw_network(ax, nodes, edges, radius=R)
+        ax.annotate('', xy=(13.9, 3.1), xytext=(11.6 + R, 3.1),
+                    arrowprops=dict(arrowstyle='-|>', lw=2.4, color=PATH_COLOR, mutation_scale=18))
+        ax.text(14.05, 3.1, 'loss $L$', va='center', fontsize=17, color=PATH_COLOR)
+        for x0, text in ((0.8, 'input'), (6.4, 'hidden layer\n(sigmoid)'),
+                         (11.6, 'output\n(sigmoid)')):
+            ax.text(x0, 6.75, text, ha='center', fontsize=15, fontweight='bold')
+        ax.legend(handles=[Line2D([], [], color=PATH_COLOR, lw=2.4,
+                                  label=r'path from $w^{(1)}_{12}$ to the loss'),
+                           Line2D([], [], color=SHARED_PATH_COLOR, lw=2.4,
+                                  label=r'$w^{(1)}_{11}$: joins the same path at $h_1$')],
+                  loc='lower right', frameon=False, fontsize=14)
+        ax.set_xlim(0.0, 15.4)
+        ax.set_ylim(-2.4, 7.6)
+        fig.tight_layout()
+    return fig
+
+
+def plot_three_runs(curves, labels, upto):
+    """The loss curves of a few training runs, shown only up to step `upto`, so the reader has
+    to judge each run from what it has done so far."""
+    colors = ('0.15', PATH_COLOR, SOLVED_COLOR)
+    styles = ('-', '--', ':')
+    with rc_context(BIG_FONTS):
+        fig, ax = subplots(figsize=(10, 5.2))
+        for losses, label, color, style in zip(curves, labels, colors, styles):
+            ax.plot(np.arange(upto), losses[:upto], color=color, ls=style, lw=2.6, label=label)
+        ax.axhline(np.log(2), color='0.5', ls=':', lw=1.2)
+        ax.text(upto * 0.995, np.log(2) + 0.012, 'ln 2', ha='right', va='bottom', color='0.4',
+                fontsize=12)
+        ax.set_xlim(0, upto)
+        ax.set_ylim(0, 0.8)
+        ax.set_xlabel('gradient descent step')
+        ax.set_ylabel('loss')
+        ax.set_title(f'Three training runs, from different random starting weights: '
+                     f'the first {upto:,} steps')
+        ax.legend(loc='lower left', frameon=False)
+        fig.tight_layout()
+    return fig
+
+
+def plot_minibatch_schedule(n=12, batch_size=4, epochs=2, seed=0):
+    """A schematic of minibatch gradient descent: each row is one epoch. The n data points
+    (numbered boxes) are shuffled, then cut into batches; each batch is one gradient
+    descent step."""
+    from matplotlib.patches import Rectangle
+    rng = np.random.default_rng(seed)
+    batch_colors = ('#0072B2', '#E69F00', '#009E73', '#CC79A7', '#56B4E9', '#D55E00')
+    n_batches = int(np.ceil(n / batch_size))
+    with rc_context(BIG_FONTS):
+        fig, ax = subplots(figsize=(13, 0.5 + 1.25 * epochs))
+        step = 0
+        for e in range(epochs):
+            order = rng.permutation(n) + 1
+            y0 = -1.55 * e
+            ax.text(-0.6, y0, f'epoch {e + 1}', ha='right', va='center', fontsize=15,
+                    fontweight='bold')
+            for b in range(n_batches):
+                step += 1
+                members = order[b * batch_size:(b + 1) * batch_size]
+                x_start = b * (batch_size + 0.6)
+                color = batch_colors[b % len(batch_colors)]
+                for k, point in enumerate(members):
+                    x0 = x_start + k
+                    ax.add_patch(Rectangle((x0, y0 - 0.4), 0.9, 0.8, edgecolor=color, lw=2,
+                                           facecolor=_light(color, 0.35)))
+                    ax.text(x0 + 0.45, y0, str(point), ha='center', va='center', fontsize=14)
+                ax.text(x_start + (len(members) * 1.0 - 0.1) / 2, y0 - 0.62, f'step {step}',
+                        ha='center', va='top', fontsize=13, color=color, fontweight='bold')
+        ax.set_xlim(-2.4, n_batches * (batch_size + 0.6))
+        ax.set_ylim(-1.55 * (epochs - 1) - 1.1, 0.7)
+        ax.set_aspect('equal')
+        ax.axis('off')
+        ax.set_title(f'{n} data points (numbered boxes), shuffled each epoch, '
+                     f'then cut into batches of {batch_size}', fontsize=15)
+        fig.tight_layout()
+    return fig
+
+
+def plot_parameter_count_diagram(n_inputs, n_hidden):
+    """A one-hidden-layer network with one output unit, with every parameter drawn and labeled:
+    each weight on its edge, and each bias as an edge from a constant 1. Each hidden unit's
+    incoming edges (its weights and its own bias) share one color, so the reader can count
+    one hidden unit at a time. Used for the answer figures of notebook 03's Practice
+    Question 6 (saved as PNGs in images/, since an answer inside <details> can't hold a code
+    cell's output)."""
+    R = 0.62
+    x_in, x_hid, x_out = 0.8, 10.0, 15.6
+    in_gap, hid_gap = 2.4, 3.4
+    unit_colors = ('#0072B2', '#E69F00', '#CC79A7', '#009E73')
+    hid_gap = max(hid_gap, 0.8 * in_gap * (n_inputs + 1) / n_hidden)   # room for every label
+    in_top = (n_inputs - 1) * in_gap / 2
+    center = in_top - n_inputs * in_gap / 2          # middle of the inputs and their constant 1
+    hid_top = center + (n_hidden - 1) * hid_gap / 2
+    nodes = {}
+    for j in range(n_inputs):
+        nodes[f'x{j + 1}'] = (x_in, in_top - j * in_gap, rf'$x_{j + 1}$', '', 'input')
+    nodes['one_a'] = (x_in, in_top - n_inputs * in_gap, '1', '', 'bias')
+    for k in range(n_hidden):
+        nodes[f'h{k + 1}'] = (x_hid, hid_top - k * hid_gap, rf'$h_{k + 1}$', '', 'unit')
+    nodes['one_b'] = (x_hid, hid_top - n_hidden * hid_gap, '1', '', 'bias')
+    nodes['out'] = (x_out, center, r'$p$', '', 'unit')
+    edges = []
+    for k in range(n_hidden):
+        color = unit_colors[k % len(unit_colors)]
+        for j in range(n_inputs):
+            edges.append((f'x{j + 1}', f'h{k + 1}', rf'$w^{{(1)}}_{{{k + 1}{j + 1}}}$', 0.74,
+                          color))
+        edges.append(('one_a', f'h{k + 1}', rf'$b^{{(1)}}_{{{k + 1}}}$', 0.74, color))
+        edges.append((f'h{k + 1}', 'out', rf'$w^{{(2)}}_{{{k + 1}}}$', 0.45, '0.25'))
+    edges.append(('one_b', 'out', r'$b^{(2)}$', 0.45, '0.25'))
+    n_w1, n_params = n_inputs * n_hidden, n_inputs * n_hidden + 2 * n_hidden + 1
+    ys = [v[1] for v in nodes.values()]
+    lowest, highest = min(ys), max(ys)
+    with rc_context(BIG_FONTS):
+        fig, ax = subplots(figsize=(15, 1.0 * (highest - lowest + 3.6)))
+        _draw_network(ax, nodes, edges, radius=R)
+        ax.annotate('', xy=(17.6, center), xytext=(x_out + R, center),
+                    arrowprops=dict(arrowstyle='-|>', lw=1.8, color='0.35', mutation_scale=18))
+        top = highest + R + 0.5
+        for x0, text in ((x_in, f'{n_inputs} inputs'), (x_hid, f'{n_hidden} hidden units'),
+                         (x_out, '1 output unit')):
+            ax.text(x0, top, text, ha='center', fontsize=15, fontweight='bold')
+        ax.set_title(f'{n_w1} hidden weights + {n_hidden} hidden biases + {n_hidden} output '
+                     f'weights + 1 output bias = {n_params} parameters', fontsize=16, pad=14)
+        ax.set_xlim(-0.2, 18.4)
+        ax.set_ylim(lowest - R - 0.4, top + 0.8)
+        fig.tight_layout()
+    return fig
