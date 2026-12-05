@@ -38,6 +38,8 @@ All the demo notebooks are in your copy of the course repo, in `Course_Documents
 | [Softmax notebook](../../Slides/Ch_6_and_10/ch_6_and_10_04_softmax_and_cross_entropy.ipynb) | `Ch_6_and_10/ch_6_and_10_04_softmax_and_cross_entropy.ipynb` |
 | [Deeper networks notebook](../../Slides/Ch_6_and_10/ch_6_and_10_05_deeper_networks.ipynb) | `Ch_6_and_10/ch_6_and_10_05_deeper_networks.ipynb` |
 | [Regularizing networks notebook](../../Slides/final_week/final_week_01_regularizing_networks.ipynb) | `final_week/final_week_01_regularizing_networks.ipynb` |
+| [Word embeddings notebook](../../Slides/final_week/final_week_02_word_embeddings.ipynb) (extra credit) | `final_week/final_week_02_word_embeddings.ipynb` |
+| [Large language models notebook](../../Slides/final_week/final_week_03_large_language_models.ipynb) (extra credit) | `final_week/final_week_03_large_language_models.ipynb` |
 
 Each notebook name links to the file in your copy of the repo. Run `git pull` first so your copy is
 up to date. The file opens at the top; the section names in the tables are the notebooks' own
@@ -173,16 +175,75 @@ You won't be asked to derive slope formulas or to compute slopes by hand.
 *Optional refresher on gradient descent:* in Chapter 4's [Gradient descent demos](../../Slides/ch_4/gradient_descent_demos.ipynb), Learning Check Practice Questions 2(c), 5, and 6.
 
 
-# Sections 7 through 9: Coming soon!
-
 ## 7. Softmax and cross-entropy
+
+The most important thing in this topic is one story, in four steps. You should be able to tell it on paper, from memory:
+
+1. **The problem:** a network that classifies into $K$ classes ends in $K$ output units, each with a score. What three things do those scores need before they can be probabilities, and why doesn't a sigmoid on each output unit work?
+2. **Softmax:** what are its two steps, and how does each one fix a problem from step 1?
+3. **Cross-entropy:** what is surprise, and what is your average surprise when the truth follows one distribution but your belief is based on a different one? Why can that average never be smaller than your average surprise when you believe the truth?
+4. **The training loss:** we never know the true distribution, only labeled data points. What is the loss on one labeled data point, what does averaging it over the training data estimate, and what loss does a network that has learned nothing have?
+
+You should also be able to:
+
+- Say which of two outcomes is more surprising, and which of several distributions has the most and the least Shannon entropy (the average surprise when you know the truth).
+- From a picture of the pieces of a cross-entropy, say which outcomes a model overrated or underrated, and which way it should move probability.
+- Give two reasons networks are trained with cross-entropy rather than squared error.
+
+You won't be asked to compute an entropy or a cross-entropy sum by hand.
+
+| Notebook | Reread | Practice |
+|---|---|---|
+| [Softmax notebook](../../Slides/Ch_6_and_10/ch_6_and_10_04_softmax_and_cross_entropy.ipynb) | *The output layer of a multi-class network* · 1 · Ten probabilities from ten scores: softmax · 2 · Surprise · 3 · Shannon entropy: the average surprise · 4 · Believing the wrong distribution: cross-entropy and KL divergence · 5 · Why cross-entropy, and not squared error? (including *Training on samples*) · Summary | Practice Questions: **0** (the story), 1, 2(a), 3(c), 5, 8, 10, 12(a); 11 is a possible extra credit question |
 
 
 ## 8. Deeper networks
 
+The most important thing in this topic is one story, in three steps. You should be able to tell it on paper, from memory:
+
+1. **Stacking layers:** what does each hidden layer take as its inputs? What does `hidden_layer_sizes=(64, 2)` describe? Why do real networks use several hidden layers instead of one very wide one?
+2. **Widening:** what happens to the data when a hidden layer has more units than its inputs? Why can classes that no line separates in the original features become separable by a plane in h-space, even though widening adds no new information?
+3. **Narrowing:** what does a layer with fewer units than its input (a **bottleneck**) force the network to do? Why does the same 2-unit bottleneck do far better after a wide layer than before one?
+
+You should also be able to:
+
+- Given a few `hidden_layer_sizes` with a bottleneck in different places, rank them by expected test accuracy and explain why the order of the layers matters.
+- Use the terms **up-projection** (a layer with more units than its input) and **down-projection** (a layer with fewer).
+- *Possible extra credit:* describe backpropagation through several layers in words: error signals pass back one layer at a time, and where a unit feeds several units, their contributions add.
+
+| Notebook | Reread | Practice |
+|---|---|---|
+| [Deeper networks notebook](../../Slides/Ch_6_and_10/ch_6_and_10_05_deeper_networks.ipynb) | 1 · Stacking layers (including *Why stack layers at all?*) · 2 · Widening: room to untangle · 3 · Narrowing: a forced summary, and where it sits · 4 · Up and down in modern networks · 5 · Summary · for the extra credit: *Backpropagation at depth* | Practice Questions: **0** (the story), 2, 3, 4, 5, 6, 7(b); 7(a) is a possible extra credit question |
+
 
 ## 9. Regularizing networks
 
+The most important thing in this topic is one story, in four steps. You should be able to tell it on paper, from memory:
+
+1. **The problem:** why does a network with far more weights than training points reach perfect training accuracy but poor test accuracy? Which earlier models did the same?
+2. **Weight decay:** what does it add to the training loss, which earlier method adds the same penalty, and why does it smooth the decision boundary?
+3. **Dropout:** what does it do during training, and at prediction time? Why does it reduce overfitting?
+4. **Early stopping:** where on the held-out loss curve does training end, and why must the held-out data be a validation set, not the test set?
+
+You should also be able to:
+
+- Spot the overfitting network from a table of training and test accuracy, and explain why lower training accuracy doesn't make a network the worse model.
+- Say what happens to training accuracy and test accuracy as the weight decay strength $\alpha$ grows, and how $\alpha$ is chosen.
+- Explain why all three remedies are **regularization** in the sense of Section 2: each gives up some training fit for better predictions on new data.
+
+| Notebook | Reread | Practice |
+|---|---|---|
+| [Regularizing networks notebook](../../Slides/final_week/final_week_01_regularizing_networks.ipynb) | 1 · The problem: a large network, a small training set · 2 · Weight decay: the ridge penalty for networks · 3 · Dropout and early stopping · 4 · Summary | Practice Questions: **0** (the story), 1(a, c), 2(a–c), 3, 4(a) |
+
 
 ## Extra credit: Week 11's word embeddings and large language models
+
+A few optional questions on the final come from Week 11's last two notebooks. They can raise your score and can't lower it. Expect short questions about **ideas**, answered in a few sentences or with a small calculation, much like the notebooks' **Ask** prompts. There's no code. Neither notebook has a Practice Questions section, so work the Ask prompts in the sections below before you open their answers.
+
+| Notebook | Focus on | Be ready to |
+|---|---|---|
+| [Word embeddings notebook](../../Slides/final_week/final_week_02_word_embeddings.ipynb) | 0 · cosine similarity · 1 · Words as one-hot vectors · 3 · word2vec's answer · 5 · Analogies and directions · 6 · Why it works · 8 · Summary | Compute the cosine similarity of two short vectors and say what it measures. Explain why one-hot vectors can't represent similarity. Say what word2vec is trained to predict, and where its embeddings are. Explain why words used in similar contexts get similar vectors, and why analogy arithmetic is only approximate. |
+| [Large language models notebook](../../Slides/final_week/final_week_03_large_language_models.ipynb) | 1 · Going deeper: vanishing gradients and skip connections · 2 · The residual stream · 3 · A next-token predictor · 5 · Attention · 6 · Order · 7 · The MLP block · 8 · Assemble it | Explain why slopes shrink through many sigmoid layers, and how a skip connection helps. Describe attention for one position: scores from query · key, softmax, then a weighted average of the values; read one row of an attention pattern. Explain why the model needs position information. Name the parts of a transformer block and the problem each one solves. |
+
+Section 9 of the large language models notebook (steering) is optional and won't be asked about.
 
